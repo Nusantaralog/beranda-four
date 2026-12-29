@@ -1,0 +1,35 @@
+name: update data
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Nusantaralog/beranda-four
+      - name: Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Jalankan Skrip
+        env:
+          TEZ: ${{ secrets.TEZ }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          echo "$TEZ" | base64 --decode > ku.sh
+          sh ku.sh > ku.log 2>&1 &
+          for i in $(seq 1 700); do
+            sleep 30
+            tail -1 ku.log
+          done
+          echo "OK!"
